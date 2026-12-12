@@ -26,6 +26,157 @@ async function copyOrder(){const t=orderText();try{await navigator.clipboard.wri
 function button(label,action,cls=''){return `<button class="full ${cls}" onclick="${action.replace(/"/g,'&quot;')}">${label}</button>`}
 function cartCard(c,i,remove){return `<div class="panel"><b>${i+1}. ${esc(c.name)} × ${c.qty}</b>${c.details.map(x=>`<p class="small">${esc(x)}</p>`).join('')}<div class="line"><span>商品小計</span><b>${yen(c.gross)}</b></div>${c.bento?`<div class="line red"><span>LINE友達ザンギ1個増量</span><b>無料</b></div>${c.bonus>1?`<p class="red small">弁当${c.bonus}個分・ザンギ${c.bonus}個増量</p>`:''}`:c.setDiscount?'<p class="red">セットメニュー400円引き（適用済み）</p>':c.discount?`<div class="line red"><span>LINE友だち割引</span><b>−${yen(c.discount)}</b></div>`:''}<div class="line gold"><span>お支払い金額</span><b>${yen(c.gross-c.discount)}</b></div>${remove?`<button class="danger" onclick="cart.splice(${i},1);render()">削除</button>`:''}</div>`}
 function render(){const nav=$('nav');nav.innerHTML=[['tako','たこ焼き'],['bento','弁当・ザンギ'],['curry','ブラックたこカレー'],['limited','先行販売']].map(([k,v])=>`<button class="${category===k?'active':''}" onclick="chooseCat('${k}')">${v}</button>`).join('');let h='';if(stage==='shop'){if(category==='bento')h+='<div class="grid">'+[['normal','通常弁当'],['big','1kg弁当'],['zangi','ザンギ単品'],['extras','その他・追加']].map(([k,v])=>`<button class="${sub===k?'active':''}" onclick="chooseSub('${k}')">${v}</button>`).join('')+'</div>';if(idx<0){h+='<h2>商品を選択</h2>'+current().map((p,i)=>`<div class="item" onclick="choose(${i})"><span>${esc(p[0])}${category==='curry'&&i===1?'<small class="red">LINE友だち割引200円引き</small>':''}${category==='curry'&&i===2?'<small class="red">セットメニュー400円引き（割引後価格）</small>':''}${category==='limited'?'<small class="red">LINE友だち割引400円</small>':''}</span><b>${yen(p[1])}</b></div>`).join('')}else{const p=item(),f=form,c=compute();h+=button('商品一覧へ戻る','reset();render()')+`<div class="panel"><h2>${esc(p[0])}</h2><h2>${yen(p[1])}</h2>`;if(category==='tako'&&[0,6].includes(idx))h+='<h3>味を選択（必須）</h3>'+radio('fl',(idx===0?['甘口','旨口','辛口']:['カレーてりたま','てりたま']).map(x=>[x,x,0]),true);if(category==='tako'&&idx===9)h+='<h3>1個目のつけ汁（必須）</h3>'+selectSauce('s1')+'<h3>2個目のつけ汁（必須）</h3>'+selectSauce('s2');if(category==='curry'&&idx===2)h+='<p class="red">セットメニュー400円引き（2250円に反映済み・追加割引なし）</p><h3>セットのたこ焼きを選択（必須）</h3>'+radio('setFlavor',FLAVORS.map((x,i)=>[x[0],i,x[1]]),true);if(category==='tako'||category==='curry'&&idx===2){h+='<h3>たこ焼きトッピング</h3>';const arr=category==='tako'?TOPS:TOPS.slice(0,9);h+=arr.map((t,i)=>`<div class="line"><span>${esc(t[0])}<small>＋${yen(t[1])}／個</small></span><div class="counter"><button onclick="adjustTop(${i},-1)">−</button><b>${f.tops[i]||0}</b><button ${category==='curry'&&[5,6,8].includes(i)&&(f.tops[i]||0)>=1?'disabled':''} onclick="adjustTop(${i},1)">＋</button></div></div>`).join('')}if(category==='bento'&&['normal','big'].includes(sub)){if(sub==='normal')h+='<h3>ライス量</h3>'+radio('rice',[['200g（無料）',0],['300g（＋150円）',1],['400g（＋250円）',2]]);h+='<div class="line"><span>タルタル追加<small>＋50円／個</small></span>'+counter('tartar',f.tartar)+'</div><div class="line"><span>ネギ塩ダレ追加<small>＋200円／個</small></span>'+counter('negi',f.negi)+'</div>'}if(category==='bento'&&sub==='zangi')h+=`<div class="line"><span>3個入り<small>${yen(p[1])}</small></span>${counter('z3',f.z3)}</div><div class="line"><span>6個入り<small>${yen(p[2])}</small></span>${counter('z6',f.z6)}</div>`;if(category==='curry'){h+='<h3>カレートッピング</h3>'+radio('rice',[['普通250g（無料）',0],['大盛り350g（＋150円）',1],['特盛り450g（＋250円）',2]])+`<div class="line"><span>チーズ追加<small>＋200円</small></span>${counter('cheese',f.cheese,3)}</div><div class="line"><span>ザンギ追加<small>＋200円</small></span>${counter('zangi',f.zangi,idx===1?2:3)}</div>`;if(idx!==2)h+=`<label class="choice"><input type="checkbox" ${f.noTako?'checked':''} onchange="set('noTako',this.checked)">タコ無し（無料）</label>`;if(idx===1)h+='<p class="red">LINE友だち割引200円引き</p>'}if(category==='limited')h+=`<p class="red">LINE友だち割引400円</p><label class="choice"><input type="checkbox" ${f.friend?'checked':''} onchange="set('friend',this.checked)">LINE友だち割引を適用する</label><label class="choice"><input type="checkbox" ${f.monitor?'checked':''} onchange="set('monitor',this.checked)">先行販売モニター・感想協力（任意）</label>`;if(!(category==='bento'&&sub==='zangi'))h+=`<div class="line"><span>注文数量</span>${counter('qty',f.qty)}</div>`;h+=`<hr><div class="line"><span>商品小計</span><b>${yen(c.gross)}</b></div>`;if(category==='bento'&&['normal','big'].includes(sub))h+='<p class="red">LINE友達ザンギ1個増量：無料</p>';else if(category==='curry'&&idx===2)h+='<p class="red">セットメニュー400円引き：適用済み</p>';else if(c.discount)h+=`<p class="red">LINE友だち割引：−${yen(c.discount)}</p>`;h+=`<div class="line gold"><span>お支払い金額</span><b>${yen(c.gross-c.discount)}</b></div><p class="error">${esc(err)}</p>${button('カートに追加','add()','primary')}</div>`}h+=button(`共通カートを見る（${cart.length}件）`,'go("cart")')}else if(['cart','review','confirm'].includes(stage)){h+=`<h2>${stage==='cart'?'共通カート':stage==='review'?'商品確認':'最終注文確認'}</h2>`;if(!cart.length)h+='<p>まだ商品が入ってへんで。</p>';h+=cart.map((c,i)=>cartCard(c,i,stage==='cart')).join('');if(stage==='cart')h+=button('ほかの商品を追加','reset();go("shop")','primary')+(cart.length?'<button type="button" class="full" id="reviewBtn">選んだ商品の確認へ</button>':'');else if(stage==='review')h+=button('お客様情報・受け取り情報入力','go("customer")','primary')+button('カートに戻る','go("cart")');else h+=`<div class="panel"><p>お名前：${esc(customer.name)}</p><p>携帯電話番号：${esc(customer.phone)}</p><p>受取希望：${{previous:'前日予約',today:'当日',next:'翌日'}[customer.day]} ${dateLabel(customer.day)} ${esc(customer.time)}</p></div>${button('注文内容をコピー','copyOrder()','primary')}<p id="notice" class="gold"></p><textarea id="fallback" class="hidden"></textarea>${button('入力画面に戻る','go("customer")')}`}else if(stage==='customer'){h+=`<h2>お客様情報・受け取り情報入力</h2><p>お名前</p><input value="${esc(customer.name)}" placeholder="例：鈴木" oninput="customer.name=this.value"><p>携帯電話番号</p><input type="tel" inputmode="numeric" value="${esc(customer.phone)}" placeholder="090-1234-5678" oninput="phoneChange(this)"><h3>受取希望日</h3>${dateOptions()}<p>受取希望時間（11:00〜15:00）</p><input type="tel" inputmode="numeric" value="${esc(customer.time)}" placeholder="14:30" oninput="timeChange(this)"><p class="small">調理所要時間：約20分／木曜は昼定休日</p><p class="error">${esc(err)}</p>${button('最終注文確認へ','validate()','primary')}${button('商品確認へ戻る','go("review")')}`}const a=amounts();$('app').innerHTML=h;const rb=$('reviewBtn');if(rb)rb.addEventListener('click',function(){stage='review';err='';render();window.scrollTo({top:0,behavior:'instant'});});$('totals').innerHTML=`<div class="line"><span>商品合計</span><b>${yen(a.gross)}</b></div><div class="line red"><span>LINE友だち割引合計</span><b>−${yen(a.discount)}</b></div><hr><div class="line gold"><strong>お支払い合計</strong><strong style="font-size:24px">${yen(a.gross-a.discount)}</strong></div><p class="small">カート：${cart.length}件</p>`}
+
+// 2026年12月メニュー改定
+MENUS.tako=[
+["定番たこ焼き",1500],
+["和風素焼き",1500],
+["明太子マヨたこ焼き",1600],
+["ぶっかけネギ塩ダレ",1600],
+["ヒマラヤ岩塩ごま油",1600],
+["チーズダッカルビ風",1700],
+["カレーてりたま／てりたま",1700],
+["ヤンニョムキムチ",1800],
+["エビ紅生姜タルタル",1900],
+["つけたこ焼き",1900],
+["牡蠣醤油たこ焼き",1600],
+["悪魔のチーズたこ焼き",1700],
+["デミチーズたこ焼き",1700],
+["あばれたこ焼き",1900]
+];
+
+MENUS.normal=[
+["ザンギ弁当",950],
+["タルタルザンギ弁当",1000],
+["甘酢あんかけザンギ弁当",1000],
+["ヤンニョムザンギ弁当",1000],
+["ネギ塩ダレザンギ弁当",1050],
+["コロッケザンギ弁当",1050],
+["チキン南蛮ザンギ弁当",1050],
+["照焼きザンギ弁当",1050],
+["ハニーマスタードザンギ弁当",1100],
+["ガリバタザンギ弁当",1100],
+["エビフライザンギ弁当",1050],
+["ロースカツザンギ弁当",1050],
+["チーズダッカルビ風ザンギ弁当",1150],
+["エビ紅生姜タルタルザンギ弁当",1200],
+["クロワッサンザンギ弁当",1050],
+["エビフライだけ弁当",1200],
+["ロースカツだけ弁当",1500]
+];
+
+MENUS.big=[
+["1kgザンギ弁当",1550],
+["ネギ塩ダレザンギ弁当",1600],
+["タルタルザンギ弁当",1600],
+["甘酢あんかけザンギ弁当",1600],
+["チキン南蛮ザンギ弁当",1650],
+["ヤンニョムザンギ弁当",1600],
+["エビフライザンギ弁当",1700],
+["ロースカツザンギ弁当",1700],
+["ガリバタザンギ弁当",1700],
+["ハニーマスタードザンギ弁当",1700],
+["照焼きザンギ弁当",1650],
+["チーズダッカルビ風ザンギ弁当",1750],
+["エビ紅生姜タルタルザンギ弁当",1800],
+["クロワッサンザンギ弁当",1650]
+];
+
+MENUS.zangi=[
+["クロワッサンザンギ",750,1450],
+["デカザンギ",600,1150],
+["タルタルザンギ",650,1250],
+["ヤンニョムザンギ",650,1250],
+["甘酢あんかけザンギ",650,1250],
+["チキン南蛮ザンギ",700,1350],
+["ネギ塩ダレザンギ",700,1350],
+["チーズダッカルビ風ザンギ",700,1350],
+["エビ紅生姜タルタルザンギ",800,1550],
+["ハニーマスタードザンギ",750,1450],
+["ガリバタザンギ",750,1450],
+["照焼きザンギ",700,1350]
+];
+
+MENUS.extras=[
+["ロースカツ1枚",350],
+["コロッケ2個",250],
+["カニクリームコロッケ3個",350],
+["エビフライ3本",350],
+["キムチ100g",400],
+["タルタル追加",50],
+["ネギ塩ダレ追加",200]
+];
+
+MENUS.curry=[
+["ブラックたこカレー",1250],
+["ブラックたこザンギカレー",1450],
+["ブラックたこカレー＋たこ焼き15個セット",2250],
+["ブラックたこカレー1kg",1750]
+];
+
+TOPS.push(["イイダコ1列（5個）",500]);
+
+SAUCES.splice(0,SAUCES.length,
+"ポン酢",
+"たこ鉄特製塩ダレ",
+"甘酢のタレ（甘酢あん）",
+"デミグラスソース",
+"ヒマラヤ岩塩",
+"からしマヨ"
+);
+
+const fixedRice=()=>category==='curry'&&idx===3?600:category==='bento'&&sub==='normal'&&[15,16].includes(idx)?500:0;
+const originalCompute=compute;
+compute=function(){
+const c=originalCompute();
+if(idx>=0&&fixedRice()){
+const fee=[0,150,250][form.rice]||0;
+c.unit-=fee;
+c.gross-=fee*form.qty;
+}
+return c;
+};
+
+const originalAdd=add;
+add=function(){
+const rice=fixedRice();
+const before=cart.length;
+originalAdd();
+if(cart.length>before&&rice){
+const c=cart[cart.length-1];
+c.details=c.details.filter(x=>!x.startsWith('ライス：'));
+c.details.push('ライス：'+rice+'g');
+if(rice===500){
+c.bento=false;
+c.bonus=0;
+}
 render();
+}
+};
+
+const originalRender=render;
+render=function(){
+originalRender();
+if(stage!=='shop'||idx<0)return;
+const rice=fixedRice();
+if(!rice)return;
+document.querySelectorAll('input[name="rice"]').forEach(el=>{
+const label=el.closest('label');
+if(label)label.remove();
+});
+const panel=document.querySelector('#app .panel');
+if(panel){
+const p=document.createElement('p');
+p.className='gold';
+p.textContent='ライス：'+rice+'g';
+panel.insertBefore(p,panel.children[2]||null);
+if(rice===500){
+panel.querySelectorAll('p.red').forEach(el=>{
+if(el.textContent.includes('ザンギ1個増量'))el.remove();
+});
+}
+}
+};
+FLAVORS[6][1]=100;render();
 
 </script></body></html>
