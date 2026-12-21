@@ -179,6 +179,6 @@ panel.querySelectorAll('.zangi-bonus').forEach(el=>el.remove());
 }
 }
 };
-FLAVORS[6][1]=100;render();
+FLAVORS[6][1]=100;if(new URLSearchParams(location.search).get('category')==='limited')chooseCat('limited');else render();
 
 </script></body></html>

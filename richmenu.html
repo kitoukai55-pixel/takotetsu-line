@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>たこ鉄</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;font-size:16px;line-height:1.6}main{max-width:520px;margin:auto;padding:32px 18px}h1{text-align:center;color:#e6c478;margin:0;font-size:32px}h2{text-align:center;color:#e6c478;font-size:23px;margin:12px 0 22px}.panel{border:1px solid #927748;border-radius:14px;background:#242424;padding:18px;margin:12px 0}.btn{display:block;padding:19px 14px;border:1px solid #e6c478;border-radius:11px;background:#e6c478;color:#111;font-size:18px;font-weight:700;text-align:center;text-decoration:none;margin:12px 0}.btn.secondary{background:#242424;color:#e6c478}.btn:focus-visible{outline:3px solid #fff;outline-offset:4px}.small{font-size:14px;color:#ddd}.price{color:#e6c478;font-size:21px;font-weight:bold}ul{padding-left:1.3em}li{margin:12px 0}[hidden]{display:none!important}.center{text-align:center}
+</style>
+</head>
+<body><main><h1>たこ鉄</h1>
+<section id="limited" hidden><h2>先行販売・感想</h2>
+<a class="btn" href="./index.html?category=limited">期間限定・先行販売を注文</a>
+<a class="btn secondary" href="./feedback.html">感想を送る</a>
+</section>
+<section id="benefits" hidden><h2>LINE友だち限定特典</h2>
+<div class="panel"><strong class="price">お持ち帰りが断然お得！</strong>
+<ul><li>たこ焼き 毎回400円引き</li><li>対象ブラックたこカレー 300円引き<br><span class="small">ブラックたこカレー 1,250円 → 950円</span></li><li>対象弁当1個につきザンギ1個無料増量</li><li>先行販売をLINE友だち限定価格でご注文</li></ul>
+<p class="small">※割引・増量はお持ち帰り限定。弁当・カレー・先行販売はランチタイム限定です。</p></div>
+<a class="btn" href="./index.html">ランチのお持ち帰り注文</a>
+</section>
+<section id="sns" hidden><h2>たこ鉄 公式SNS</h2>
+<a class="btn" href="https://www.instagram.com/takotetsu.susukino/">Instagram</a>
+<a class="btn secondary" href="https://www.tiktok.com/@susukino_takotetsu">TikTok</a>
+</section>
+<section id="home" hidden><h2>メニュー</h2><a class="btn" href="./index.html">お持ち帰り注文</a><a class="btn secondary" href="./delivery.html?direct=1">配達注文</a><a class="btn secondary" href="?view=limited">先行販売・感想</a><a class="btn secondary" href="?view=benefits">LINE友だち特典</a></section>
+</main><script>
+const view=new URLSearchParams(location.search).get('view');
+document.getElementById(['limited','benefits','sns'].includes(view)?view:'home').hidden=false;
+</script></body></html>

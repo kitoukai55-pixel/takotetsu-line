@@ -182,6 +182,6 @@ panel.querySelectorAll('.zangi-bonus').forEach(el=>el.remove());
 FLAVORS[6][1]=100;
 function startDelivery(){$('entry').classList.add('hidden');$('orderMain').classList.remove('hidden');render();window.scrollTo(0,0)}
 function backToEntry(){$('orderMain').classList.add('hidden');$('entry').classList.remove('hidden');window.scrollTo(0,0)}
-render();
+if(new URLSearchParams(location.search).get('direct')==='1')startDelivery();else render();
 
 </script></body></html>
